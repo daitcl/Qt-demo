@@ -14,13 +14,23 @@
 | 工程名称 | 教程地址 | 简介 |
 |---------|----------|------|
 | serialport | https://daitcc.top/posts/13725773/ | 线程安全的串口通信管理库，将串口操作封装在工作线程中，实现串口通信与界面逻辑完全分离，对外提供简洁的 SerialManager 接口。 |
+| [QtSerial](./QtSerial) | https://daitcc.top/topics/qt5-serial/ | Qt 5 串口上位机（QtSerial）：基于 Qt Widgets + QSerialPort 的串口助手，支持串口枚举与参数配置、文本/HEX 收发、编码转换、时间戳与定时发送。系列教程共 7 篇。 |
 
 ### 🛠️ 构建环境
+
+**Qt 6 工程（serialport）**
 
 - Qt 6.8.3
 - Qt Creator 19.0.0
 - 编译器：支持 C++17 的 MSVC / GCC / Clang
 - 构建工具：qmake 或 CMake
+
+**Qt 5 工程（QtSerial）**
+
+- Qt 5.12–5.15（需安装 Qt SerialPort 模块）
+- Qt Creator 或 qmake
+- 构建文件：`QtSerial/QtSerial.pro`
+- 源码中的编码转换使用了 `QTextCodec`，如改用 Qt 6 构建，需要额外启用 Qt 5 Compat（Core5Compat）模块
 
 ### 📄 许可证
 
