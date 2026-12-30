@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 serialport 教程
+    url: https://www.daitcc.top/posts/13725773/
+    about: 线程安全串口通信管理库 serialport 的使用与设计说明
+  - name: 📖 QtSerial 系列教程
+    url: https://www.daitcc.top/topics/qt5-serial/
+    about: Qt 5 串口上位机 QtSerial 系列教程（共 7 篇）
+  - name: 🏠 个人主页
+    url: https://www.daitcc.top/
+    about: 作者的个人主页与技术文章
