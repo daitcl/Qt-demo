@@ -12,8 +12,14 @@ set(CMAKE_AUTOUIC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# 查找 Qt6 的必要组件（Core5Compat 提供 QTextCodec）
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets SerialPort Core5Compat)
+# 同时支持 Qt 6 与 Qt 5.12+（优先查找 Qt 6）
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core Gui Widgets SerialPort)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core Gui Widgets SerialPort)
+
+# Qt 6 下 QTextCodec 位于 Core5Compat 模块；Qt 5 自带 QTextCodec，无需该模块
+if(QT_VERSION_MAJOR GREATER_EQUAL 6)
+    find_package(Qt6 REQUIRED COMPONENTS Core5Compat)
+endif()
 
 # 源文件列表（对应 .pro 中的 SOURCES）
 set(SOURCES
@@ -46,12 +52,15 @@ endif()
 
 # 链接 Qt 库
 target_link_libraries(${PROJECT_NAME} PRIVATE
-    Qt6::Core
-    Qt6::Gui
-    Qt6::Widgets
-    Qt6::SerialPort
-    Qt6::Core5Compat
+    Qt${QT_VERSION_MAJOR}::Core
+    Qt${QT_VERSION_MAJOR}::Gui
+    Qt${QT_VERSION_MAJOR}::Widgets
+    Qt${QT_VERSION_MAJOR}::SerialPort
 )
+
+if(QT_VERSION_MAJOR GREATER_EQUAL 6)
+    target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Core5Compat)
+endif()
 
 # 安装规则（对应 .pro 中的 INSTALLS）
 install(TARGETS ${PROJECT_NAME}

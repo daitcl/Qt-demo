@@ -21,17 +21,25 @@
 | `serial.h` / `serial.cpp` | 串口底层封装（打开、关闭、收发） |
 | `SerialInfo.h` | 串口配置结构体 `Sinfo` |
 | `codetype.h` / `codetype.cpp` | 收发数据编码转换 |
-| `QtSerial.pro` | qmake 工程文件 |
-| `CMakeLists.txt` | CMake 工程文件（Qt 6 配置） |
+| `QtSerial.pro` | qmake 工程文件（Qt 5.12+ / Qt 6 通用） |
+| `CMakeLists.txt` | CMake 工程文件（Qt 5.12+ / Qt 6 通用） |
 
 ## 构建
 
-推荐环境：Qt 5.12–5.15（含 Qt SerialPort 模块）+ qmake。
+需要安装 Qt SerialPort 模块；编译器需支持 C++17。Qt 6 下 `codetype.cpp` 使用的 `QTextCodec` 位于 **Qt 5 Compatibility Module**（`core5compat`），因此需要额外安装该模块；Qt 5.12–5.15 自带 `QTextCodec`，无需额外处理。qmake 和 CMake 两种方式都支持 Qt 5.12+ 与 Qt 6：
 
-1. 用 Qt Creator 打开 `QtSerial.pro`（或命令行执行 `qmake QtSerial.pro` 后 `make` / `nmake` / `mingw32-make`）。
-2. 选择编译套件，构建并运行。
+- **Qt Creator**：打开 `QtSerial.pro` 或 `CMakeLists.txt`，选择套件后构建运行。
+- **qmake 命令行**：`qmake QtSerial.pro`，然后执行 `make` / `nmake` / `mingw32-make`。
+- **CMake 命令行**（3.16+）：
 
-说明：`CMakeLists.txt` 为 Qt 6 版本的构建配置（已自动链接 Qt 5 Compat 模块 `Qt6::Core5Compat`）；用 Qt 6 + qmake 时 `.pro` 也会自动追加 `core5compat`。`codetype.cpp` 使用了 Qt 5 的 `QTextCodec`，因此 Qt 6 环境需要安装 Qt 5 Compat 模块；使用 Qt 5.12–5.15 + qmake 则无需额外处理。
+  ```bash
+  cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/Qt
+  cmake --build build
+  ```
+
+  `CMAKE_PREFIX_PATH` 指向要使用的 Qt 套件目录（Qt 5.12+ 或 Qt 6 均可）；Qt 6 的 `.pro` 和 CMake 配置都会自动链接 `Core5Compat`。
+
+已验证的构建组合：Qt 5.12.12 + MinGW 7.3.0 64-bit（qmake Release/Debug、CMake Release），Qt 6.12.1 + MinGW 15.1（qmake Release、CMake Release）。
 
 ## UI 控件对象名
 
@@ -39,3 +47,7 @@
 `comPortName`、`comBaudRate`、`comDataBits`、`comParity`、`comStopBits`、`comEncode`、
 `RxEdit`、`TxEdit`、`HexRxBox`、`HexTxBox`、`TimeBox`、`AWBox`、`AEBox`、`TRBox`、`TVBox`、
 `OpenComBtn`、`upBtn`、`SaveRxBtn`、`ClearRxBtn`、`TxBtn`、`ClearTxBtn`、`Info`。
+
+## 许可证
+
+[MIT](../LICENSE)（同 Qt-demo 仓库）。

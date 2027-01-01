@@ -7,12 +7,8 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-# 查找 Qt 模块
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets SerialPort)
-# 如果找不到 Qt6，回退到 Qt5
-if(NOT Qt6_FOUND)
-    find_package(Qt5 REQUIRED COMPONENTS Core Gui Widgets SerialPort)
-endif()
+# 查找 Qt 模块（Qt 6.7+，界面用到了 QCheckBox::checkStateChanged）
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets SerialPort LinguistTools)
 
 # 源文件列表
 set(SOURCES

@@ -1,7 +1,7 @@
 <h2 align="center">🖥️ 我的 Qt 工程</h2>
 
 <div align="center">
-  <a href="https://github.com/daitcl/Qt-demo/blob/main/License"><img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="MIT许可证"></a>
+  <a href="https://github.com/daitcl/Qt-demo/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="MIT许可证"></a>
   <a href="https://www.daitcc.top"><img src="https://img.shields.io/badge/个人主页-daitcc.top-blue?style=flat-square" alt="个人主页"></a>
   <a href="https://blog.csdn.net/qq_39538318" target="_blank"><img src="https://img.shields.io/badge/CSDN-博客-red?logo=csdn" /></a>
   <a href="https://ifdian.net/a/daitcc" target="_blank"><img src="https://img.shields.io/badge/爱发电-赞助-946ce6?logo=afdian" /></a>
@@ -13,24 +13,15 @@
 
 | 工程名称 | 教程地址 | 简介 |
 |---------|----------|------|
-| serialport | https://www.daitcc.top/posts/13725773/ | 线程安全的串口通信管理库，将串口操作封装在工作线程中，实现串口通信与界面逻辑完全分离，对外提供简洁的 SerialManager 接口。 |
+| [serialport](./serialport) | https://www.daitcc.top/posts/13725773/ | 线程安全的串口通信管理库，将串口操作封装在工作线程中，实现串口通信与界面逻辑完全分离，对外提供简洁的 SerialManager 接口。 |
 | [QtSerial](./QtSerial) | https://www.daitcc.top/topics/qt5-serial/ | Qt 5 串口上位机（QtSerial）：基于 Qt Widgets + QSerialPort 的串口助手，支持串口枚举与参数配置、文本/HEX 收发、编码转换、时间戳与定时发送。系列教程共 7 篇。 |
 
 ### 🛠️ 构建环境
 
-**Qt 6 工程（serialport）**
+各工程的详细依赖与构建步骤见对应目录下的 README：
 
-- Qt 6.8.3
-- Qt Creator 19.0.0
-- 编译器：支持 C++17 的 MSVC / GCC / Clang
-- 构建工具：qmake 或 CMake
-
-**Qt 5 工程（QtSerial）**
-
-- Qt 5.12–5.15（需安装 Qt SerialPort 模块）
-- Qt Creator 或 qmake
-- 构建文件：`QtSerial/QtSerial.pro`
-- 源码中的编码转换使用了 `QTextCodec`，如改用 Qt 6 构建，需要额外启用 Qt 5 Compat（Core5Compat）模块
+- **[serialport](./serialport/README.md)**：Qt 6.7+（含 Qt SerialPort 模块）、支持 C++17 的编译器，CMake 3.16+ 或 qmake。
+- **[QtSerial](./QtSerial/README.md)**：Qt 5.12–5.15 或 Qt 6（Qt 6 额外需要 Qt 5 Compatibility Module）、含 Qt SerialPort 模块、支持 C++17 的编译器，qmake 或 CMake 3.16+ 均可构建。
 
 ### 📄 许可证
 

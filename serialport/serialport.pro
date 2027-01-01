@@ -26,8 +26,13 @@ FORMS += \
 
 TRANSLATIONS += \
     serialport_zh_CN.ts
-CONFIG += lrelease
-CONFIG += embed_translations
+CONFIG += lrelease embed_translations
+# qmake 6.12 的 embed_translations 未把 .qm 列入构建依赖，这里显式补上，避免 rcc 先于 lrelease 执行
+CONFIG(debug, debug|release) {
+    PRE_TARGETDEPS += debug/serialport_zh_CN.qm
+} else {
+    PRE_TARGETDEPS += release/serialport_zh_CN.qm
+}
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
