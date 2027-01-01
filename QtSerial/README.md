@@ -2,6 +2,8 @@
 
 《Qt5 串口上位机实战：从零写一个串口助手》系列配套源码，基于 Qt Widgets + QSerialPort 实现的串口助手。
 
+相关工程：[serialport](../serialport)（Qt6 多线程串口 Demo）、[boost-asio-serial](../boost-asio-serial)（Boost.Asio 串口 Demo）。
+
 ## 功能
 
 - 自动枚举当前可用串口（QSerialPortInfo），支持手动刷新
@@ -21,23 +23,23 @@
 | `serial.h` / `serial.cpp` | 串口底层封装（打开、关闭、收发） |
 | `SerialInfo.h` | 串口配置结构体 `Sinfo` |
 | `codetype.h` / `codetype.cpp` | 收发数据编码转换 |
-| `QtSerial.pro` | qmake 工程文件（Qt 5.12+ / Qt 6 通用） |
-| `CMakeLists.txt` | CMake 工程文件（Qt 5.12+ / Qt 6 通用） |
+| `QtSerial.pro` | qmake 工程文件 |
+| `CMakeLists.txt` | CMake 工程文件 |
 
 ## 构建
 
-需要安装 Qt SerialPort 模块；编译器需支持 C++17。Qt 6 下 `codetype.cpp` 使用的 `QTextCodec` 位于 **Qt 5 Compatibility Module**（`core5compat`），因此需要额外安装该模块；Qt 5.12–5.15 自带 `QTextCodec`，无需额外处理。qmake 和 CMake 两种方式都支持 Qt 5.12+ 与 Qt 6：
+需要 Qt SerialPort 模块（Qt 5.12–5.15 或 Qt 6）和支持 C++17 的编译器。Qt 6 下 `codetype.cpp` 使用的 `QTextCodec` 位于 **Qt 5 Compatibility Module**（`core5compat`），需要额外安装；Qt 5 自带 `QTextCodec`，无需处理。qmake 与 CMake 3.16+ 均支持 Qt 5.12+ 和 Qt 6：
 
 - **Qt Creator**：打开 `QtSerial.pro` 或 `CMakeLists.txt`，选择套件后构建运行。
 - **qmake 命令行**：`qmake QtSerial.pro`，然后执行 `make` / `nmake` / `mingw32-make`。
-- **CMake 命令行**（3.16+）：
+- **CMake 命令行**：
 
   ```bash
   cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/Qt
   cmake --build build
   ```
 
-  `CMAKE_PREFIX_PATH` 指向要使用的 Qt 套件目录（Qt 5.12+ 或 Qt 6 均可）；Qt 6 的 `.pro` 和 CMake 配置都会自动链接 `Core5Compat`。
+  `CMAKE_PREFIX_PATH` 指向要使用的 Qt 套件目录；Qt 6 的 `.pro` 和 CMake 配置都会自动链接 `Core5Compat`。
 
 已验证的构建组合：Qt 5.12.12 + MinGW 7.3.0 64-bit（qmake Release/Debug、CMake Release），Qt 6.12.1 + MinGW 15.1（qmake Release、CMake Release）。
 
@@ -50,4 +52,4 @@
 
 ## 许可证
 
-[MIT](../LICENSE)（同 Qt-demo 仓库）。
+本项目基于 [MIT License](../LICENSE) 开源（[中文参考译文](../LICENSE.zh-CN.md)）。

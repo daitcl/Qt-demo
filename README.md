@@ -7,38 +7,23 @@
   <a href="https://ifdian.net/a/daitcc" target="_blank"><img src="https://img.shields.io/badge/爱发电-赞助-946ce6?logo=afdian" /></a>
 </div>
 
-这是我个人开发的 Qt 工程集合。后续会持续增加新的工程。
+这是我个人开发的 Qt 工程集合。后续会持续增加新的工程。各工程的依赖、构建步骤与使用说明见对应目录下的 README。
 
 ### 📁 已有工程
 
 | 工程名称 | 教程地址 | 简介 |
 |---------|----------|------|
-| [serialport](./serialport) | https://www.daitcc.top/posts/13725773/ | 线程安全的串口通信管理库，将串口操作封装在工作线程中，实现串口通信与界面逻辑完全分离，对外提供简洁的 SerialManager 接口。 |
-| [QtSerial](./QtSerial) | https://www.daitcc.top/topics/qt5-serial/ | Qt 5 串口上位机（QtSerial）：基于 Qt Widgets + QSerialPort 的串口助手，支持串口枚举与参数配置、文本/HEX 收发、编码转换、时间戳与定时发送。系列教程共 7 篇。 |
-
-### 🛠️ 构建环境
-
-各工程的详细依赖与构建步骤见对应目录下的 README：
-
-- **[serialport](./serialport/README.md)**：Qt 6.7+（含 Qt SerialPort 模块）、支持 C++17 的编译器，CMake 3.16+ 或 qmake。
-- **[QtSerial](./QtSerial/README.md)**：Qt 5.12–5.15 或 Qt 6（Qt 6 额外需要 Qt 5 Compatibility Module）、含 Qt SerialPort 模块、支持 C++17 的编译器，qmake 或 CMake 3.16+ 均可构建。
+| [serialport](./serialport) | https://www.daitcc.top/posts/13725773/ | Qt6 多线程串口通信 Demo：SerialWorker + SerialManager 分层，串口读写运行在独立工作线程，附简易串口调试助手。 |
+| [QtSerial](./QtSerial) | https://www.daitcc.top/topics/qt5-serial/ | Qt5 串口上位机：支持文本/HEX 收发、编码转换、时间戳与定时发送，系列教程共 7 篇。 |
 
 ### 📄 许可证
 
-> 本项目基于 [MIT License](./LICENSE) 开源。
-> 
-> - 英文原文：[`LICENSE`](./LICENSE)
-> - 中文参考译文：[`LICENSE.zh-CN.md`](./LICENSE.zh-CN.md)
->
-> **补充说明**：本许可仅适用于本仓库中的软件代码及其相关文档，不延伸至任何
-> 第三方软件、服务或依赖。第三方组件遵循其各自的许可协议。
->
+本项目基于 [MIT License](./LICENSE) 开源，中文参考译文见 [`LICENSE.zh-CN.md`](./LICENSE.zh-CN.md)。本许可仅适用于本仓库中的软件代码及相关文档，不延伸至任何第三方软件、服务或依赖；第三方组件遵循其各自的许可协议。
 
 ### 🔗 来找我
 
 - **CSDN**：[daitcl的博客](https://blog.csdn.net/qq_39538318) — csdn、技术文章和教程
 - **GitHub**：[@daitcl](https://github.com/daitcl) —  个人代码仓库（**gitee/gitcode**同名同步）
-- **爱发电**：[爱发电主页](https://ifdian.net/a/daitcc) — 欢迎支持、分享或合作
 - **个人主页**：[daitcc.top](https://www.daitcc.top) — 个人主页、技术文章和教程
 - **邮箱**：daitcctop@163.com — 欢迎交流、指正或闲聊
 - **微信公众号**：扫一扫下方二维码，关注公众号获取更新推送  

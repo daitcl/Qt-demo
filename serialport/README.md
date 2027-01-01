@@ -2,6 +2,8 @@
 
 一个基于 **Qt 6** 的多线程串口通信示例项目，展示如何将串口操作封装到独立工作线程，并通过信号槽机制实现线程安全、高内聚低耦合的串口通信架构，同时附带一个简易的串口调试助手界面。
 
+相关工程：[QtSerial](../QtSerial)（Qt5 串口上位机）、[boost-asio-serial](../boost-asio-serial)（沿用相同 SerialWorker / SerialManager 思路的 Boost.Asio 版本）。
+
 ## 功能特点
 
 - **多线程隔离**：串口读写完全运行在独立工作线程，不阻塞 GUI
@@ -127,4 +129,4 @@ void SerialManager::sendData(const QByteArray &data) {
 
 ## 许可证
 
-[MIT](../LICENSE)（同 Qt-demo 仓库；项目总览与联系方式见仓库首页 [README](../README.md)）。
+本项目基于 [MIT License](../LICENSE) 开源（[中文参考译文](../LICENSE.zh-CN.md)）。
