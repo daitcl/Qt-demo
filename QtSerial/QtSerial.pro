@@ -1,5 +1,8 @@
 QT       += core gui serialport
 
+# Qt 6 下 QTextCodec 位于 Qt 5 Compat 模块（Qt 5 无需此模块）
+greaterThan(QT_MAJOR_VERSION, 5): QT += core5compat
+
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17

@@ -1,7 +1,6 @@
-﻿#include "mainwidget.h"
+#include "mainwidget.h"
 #include "ui_mainwidget.h"
 #include "serial.h"
-#include <QDebug>
 #include <QIcon>
 #include <QTextBlock>
 #include <QMessageBox>
@@ -24,6 +23,8 @@ MainWidget::MainWidget(QWidget *parent)
     m_work = new Serial;//防止内存泄漏,关闭窗口时 delete m_work;
     //3.将任务对象移动到某个子线程中
     m_work->moveToThread(t1);
+    //线程只在这里启动一次，整个窗口生命周期内保持事件循环运行
+    t1->start();
     //4.获取串口设备信息
     getportInfo();
     //添加更新按钮信号与槽，用于更新串口设备信息
@@ -34,11 +35,8 @@ MainWidget::MainWidget(QWidget *parent)
     updataComboBox();
     //设置checkbox参数
     initCheckbox();
-    //6.打开线程并运行m_work的SerialOpen()和SerialClose()
-    connect(ui->OpenComBtn,&QPushButton::clicked,this,[=]{
-        this->SerialOpen();
-        t1->start();
-    });
+    //6.打开/关闭串口
+    connect(ui->OpenComBtn,&QPushButton::clicked,this,&MainWidget::SerialOpen);
     qRegisterMetaType<Sinfo>("Sinfo");
     //添加传递串口参数配置的信号与槽，用于传递串口参数配置
     connect(this,&MainWidget::SendSerialConfig,m_work,&Serial::RecvSerialConfig);
@@ -68,11 +66,9 @@ MainWidget::MainWidget(QWidget *parent)
     connect(ui->TxBtn,&QPushButton::clicked,this,[=](){
         if((hextxFlag==true)&&(txEditnum%3==1))
         {//hex模式
-            qDebug() << "txData.length1 " << txData.length();
             message("请在最后1位前补零！");
             return ;
         }
-        qDebug() << "txData.length " << txData.length();
         emit isSendData(addEnter(txData),hextxFlag); //发送数据以及hex标志位信号
     });
     //传递数据给m_work,用于串口发送
@@ -146,32 +142,36 @@ MainWidget::MainWidget(QWidget *parent)
     connect(ui->SaveRxBtn,&QPushButton::clicked,this,[=](){
         saveFile(ui->RxEdit->toPlainText());
     });
-    qDebug() << "GUI的线程的线程地址: " << QThread::currentThread();
 
 }
 
 MainWidget::~MainWidget()
 {
+    //先停止定时发送，再让工作线程退出并等待线程结束，
+    //最后才释放住在子线程里的 m_work（不能在 GUI 线程里直接 delete 一个正在运行的子线程对象）
+    sendTimer->stop();
+    t1->quit();
+    t1->wait();
+    delete m_work;
+    m_work = nullptr;
+
     delete ui;
-    delete m_work;  //关闭时释放内存空间
     delete isBaudRateRange;
     delete info;
     delete sendTimer;
-    delete aIntValidator;
-    delete info;
 }
 
 void MainWidget::initCheckbox()
 {
     //时间戳标志位
-    connect(ui->TimeBox,&QCheckBox::stateChanged,this,[=](){
+    connect(ui->TimeBox,&QCheckBox::toggled,this,[=](){
         if(ui->TimeBox->isChecked())
             timeFlag=true;
         else
             timeFlag=false;
     });
     //16进制接收标志位
-    connect(ui->HexRxBox,&QCheckBox::stateChanged,this,[=](){
+    connect(ui->HexRxBox,&QCheckBox::toggled,this,[=](){
         if(ui->HexRxBox->isChecked())
         {
             hexrxFlag =true;
@@ -190,7 +190,7 @@ void MainWidget::initCheckbox()
         }
     });
     //16进制发送标志位
-    connect(ui->HexTxBox,&QCheckBox::stateChanged,this,[=](){
+    connect(ui->HexTxBox,&QCheckBox::toggled,this,[=](){
         if(ui->HexTxBox->isChecked())
             hextxFlag =true;
         else
@@ -198,14 +198,14 @@ void MainWidget::initCheckbox()
         emit ishexModel();
     });
     //自动换行标志位
-    connect(ui->AWBox,&QCheckBox::stateChanged,this,[=](){
+    connect(ui->AWBox,&QCheckBox::toggled,this,[=](){
         if(ui->AWBox->isChecked())
             awFlag =true;
         else
             awFlag =false;
     });
     //定时发送标志位
-    connect(ui->TRBox,&QCheckBox::stateChanged,this,[=](){
+    connect(ui->TRBox,&QCheckBox::toggled,this,[=](){
         if(ui->TRBox->isChecked())
             trFlag =true;
         else
@@ -214,7 +214,7 @@ void MainWidget::initCheckbox()
         emit istimeModel();
     });
     //加入换行符标志位
-    connect(ui->AEBox,&QCheckBox::stateChanged,this,[=]{
+    connect(ui->AEBox,&QCheckBox::toggled,this,[=]{
         if(ui->AEBox->isChecked())
             aeFlag =true;
         else
@@ -230,7 +230,7 @@ void MainWidget::initUI()
     ui->comBaudRate->addItems(baudrateList); //将设置的Item加入到列表中
     ui->comBaudRate->setEditable(true); //设置可以手动输入波特率
     //限定波特率手动输入时只能输入数字且范围为(0, 1000000)即最高1M
-    isBaudRateRange= new QIntValidator; //防止内存泄漏,关闭窗口时 delete aIntValidator;
+    isBaudRateRange= new QIntValidator; //防止内存泄漏,关闭窗口时 delete isBaudRateRange;
     isBaudRateRange->setRange(0, 1000000);
     ui->comBaudRate->setValidator(isBaudRateRange);
     ui->comBaudRate->setCurrentIndex(3);  //设置默认显示第4个即9600(从0开始)
@@ -259,7 +259,6 @@ void MainWidget::initUI()
 void MainWidget::getportInfo()
 {
     qint32 comCnt=0; //保存当前可用的串口数量
-    QStringList portStringList; //保存当前可用的串口列表
 
     if(portStringList.length()!=0)
     {
@@ -311,12 +310,12 @@ void MainWidget::getComboBoxInfo()
 
 void MainWidget::updataComboBox()
 {
-    connect(ui->comPortName, QOverload<const QString &>::of(&QComboBox::currentIndexChanged),
+    connect(ui->comPortName, &QComboBox::currentTextChanged,
             this,[=](const QString &text){
         /* ... */
         this->info->comName=text;  //设置串口号
     });
-    connect(ui->comBaudRate, QOverload<const QString &>::of(&QComboBox::currentIndexChanged),
+    connect(ui->comBaudRate, &QComboBox::currentTextChanged,
             this,[=](const QString &text){
         /* ... */
         this->info->baudRate=text.toInt();  //设置串口波特率
@@ -340,6 +339,7 @@ void MainWidget::updataComboBox()
             this,[=](int index){
         /* ... */
         this->info->Encode=index;  //设置串口编码格式
+        emit SendSerialConfig(*this->info); //编码改变后立即同步给工作线程，保证收发编码一致
     });
     /**预留流控控制**/
     //    connect(ui->comFlowControl, QOverload<int>::of(&QComboBox::currentIndexChanged),
@@ -355,7 +355,7 @@ void MainWidget::SerialOpen(void)
     //设置串口打开按钮文本样式
     if(ui->OpenComBtn->text() == tr("打开串口")){
         ui->OpenComBtn->setText(tr("关闭串口"));
-        emit SendSerialConfig(info); //发送串口配置信号
+        emit SendSerialConfig(*info); //发送串口配置信号（值拷贝，工作线程修改不到这里的 info）
         emit isOpenSerial(); //发送打开串口信号
     }
     else{
@@ -375,10 +375,8 @@ void MainWidget::limitHexinput()
     //获取光标前面的一个字符，判断是否符合16进制的输入格式要求
     int CurLineNum=ui->TxEdit->textCursor().blockNumber(); //光标所在行号，序号从0开始
     int mPosInBlock=ui->TxEdit->textCursor().positionInBlock();  //光标所在行的位置
-    static int lastPosInBlock=0;      //上一次最后空格的位置
     if(ui->TxEdit->toPlainText().length()==0){
         lastPosInBlock=0;  //内容为空时清零空格位置
-
     }
     //当前行文本
     QString CurLineText=ui->TxEdit->document()->findBlockByLineNumber(CurLineNum).text();
@@ -402,19 +400,16 @@ void MainWidget::limitHexinput()
                 ui->TxEdit->blockSignals(false);    //取消阻塞的信号
                 ui->TxEdit->setTextCursor(ui->TxEdit->textCursor()); //重设光标位置
                 lastPosInBlock=ui->TxEdit->textCursor().positionInBlock();  //更新空格的位置
-                qDebug() <<"lastPosInBlock"<<lastPosInBlock;
             }
         }
         if(InputChar==' ')
         {   //如果输入为空格，更新空格的位置
             lastPosInBlock=mPosInBlock;
-            qDebug()<<"mPosInBlock"<<mPosInBlock<<"lastPosInBlock"<<lastPosInBlock;
             return ;
         }
         else{
             if(mPosInBlock-lastPosInBlock < 2)
             {   //光标位置如果距离上次的空格小于2 直接输入否则自动加入空格
-                qDebug()<<"mPosInBlock"<<mPosInBlock<<"lastPosInBlock"<<lastPosInBlock;
                 return;
             }
             else{
@@ -423,7 +418,6 @@ void MainWidget::limitHexinput()
                 ui->TxEdit->blockSignals(false);    //取消阻塞的信号
                 ui->TxEdit->setTextCursor(ui->TxEdit->textCursor()); //重设光标位置
                 lastPosInBlock=ui->TxEdit->textCursor().positionInBlock();  //更新空格的位置
-                qDebug() <<"lastPosInBlock"<<lastPosInBlock;
             }
         }
     }
@@ -458,7 +452,6 @@ void MainWidget::AutoSendData()
     connect(sendTimer,&QTimer::timeout,this,[=]{
         if((hextxFlag==true)&&(txEditnum%3==1))
         {//hex模式
-            qDebug() << "txData.length1 " << txData.length();
             message("请在最后1位前补零！");
             ui->TRBox->setCheckState(Qt::Unchecked);
             sendTimer->stop();
@@ -477,13 +470,11 @@ QByteArray MainWidget::addEnter(QByteArray Data)
     {
         if(hextxFlag==false)
         {
-            QString str = Data;
-            qDebug()<<"str"<<str;
-            Data=str.append("\n").toUtf8();
-            Data=SetCodeType(Data,info->Encode); //根据编码转换数据编码格式
+            //txData 统一存放 UTF-8 字节，这里只追加换行符；
+            //编码转换交给 Serial::SendData 按当前编码做一次即可，避免重复转码导致乱码
+            Data.append('\n');
         }
     }
-    qDebug()<<"Data"<<Data;
     return Data;
 }
 
@@ -498,7 +489,7 @@ void MainWidget::saveFile(const QString &s)
                                          Q_NULLPTR,
                                          QFileDialog::ShowDirsOnly |
                                          QFileDialog::DontResolveSymlinks);
-    if(dirpath!=NULL)
+    if(!dirpath.isEmpty())
     {
         QFile file(dirpath);
         //方式：Append为追加，WriteOnly，ReadOnly
@@ -516,7 +507,6 @@ void MainWidget::saveFile(const QString &s)
 void MainWidget::getTxedit()
 {
     txEditnum=ui->TxEdit->toPlainText().toUtf8().length();
-    qDebug() <<"ui->TxEdit->toPlainText().length()"<<ui->TxEdit->toPlainText().toUtf8().length();
     if(hextxFlag==true)
     {
         this->txData=QByteArray::fromHex(ui->TxEdit->toPlainText().toUtf8());

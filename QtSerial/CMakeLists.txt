@@ -8,12 +8,12 @@ project(QtSerial VERSION 1.0.0 LANGUAGES CXX)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 
-# 设置 C++ 标准为 C++11
-set(CMAKE_CXX_STANDARD 11)
+# 设置 C++ 标准为 C++17（Qt 6 要求 C++17；Qt 5.12+ 的 qmake 工程也使用 c++17）
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# 查找 Qt6 的必要组件
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets SerialPort)
+# 查找 Qt6 的必要组件（Core5Compat 提供 QTextCodec）
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets SerialPort Core5Compat)
 
 # 源文件列表（对应 .pro 中的 SOURCES）
 set(SOURCES
@@ -50,6 +50,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt6::Gui
     Qt6::Widgets
     Qt6::SerialPort
+    Qt6::Core5Compat
 )
 
 # 安装规则（对应 .pro 中的 INSTALLS）

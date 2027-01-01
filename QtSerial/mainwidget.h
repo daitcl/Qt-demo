@@ -44,14 +44,11 @@ private:
     Ui::MainWidget *ui;
     QIntValidator* isBaudRateRange;//设置波特率输入范围
     QStringList portStringList; //保存当前可用的串口号
-    QIntValidator* aIntValidator; //限定波特率下拉框只能输入数字，最高为1M
     Sinfo *info=nullptr; //设置串口配置的参数
     QTimer *sendTimer;
-    qint32 portNum=0;
     qint32 txEditnum=0;
-    QByteArray TxBuff=nullptr; //TX缓冲区
-    QByteArray txData=nullptr;
-    QByteArray rxData=nullptr;
+    QByteArray txData; //TX数据
+    int lastPosInBlock=0; //16进制输入时上一次空格所在位置
     bool timeFlag=false; //时间戳标志位
     bool hexrxFlag=false; //16进制接收标志位
     bool hextxFlag=false; //16进制发送标志位
@@ -61,7 +58,7 @@ private:
 
 
 signals:
-    void SendSerialConfig(Sinfo *info);  //发送串口配置信号
+    void SendSerialConfig(Sinfo info);  //发送串口配置信号（值传递，避免跨线程共享指针）
     void isCloseSerial();             //发送关闭串口信号
     void isOpenSerial();              //发送打开串口信号
     void checkBoxChanged(int,bool);
