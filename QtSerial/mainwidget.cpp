@@ -8,6 +8,8 @@
 #include <QDateTime>
 #include <QProcessEnvironment>
 #include <QFileDialog>
+#include <QFile>
+#include <QTextStream>
 
 MainWidget::MainWidget(QWidget *parent)
     : QWidget(parent)
